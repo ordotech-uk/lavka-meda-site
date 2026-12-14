@@ -111,6 +111,22 @@ const PRODUCTS = [
     variants: [{ label: '1 шт.', price: 150 }] },
 ];
 
+/* Категории магазина (shop.html) */
+const CATS = [
+  { id: 'honey', name: 'Натуральный мёд', icon: 'i-jar',
+    text: 'Мёд с собственной пасеки и от проверенных пчеловодов Кыргызстана. Горный, Ат-Башинский, эспарцетовый, гречишный и другие сорта — в баночках от 140 г, в больших фасовках и на вес.' },
+  { id: 'mix', name: 'Мёд с добавками', icon: 'i-dipper',
+    text: 'Мёд с орехами, сухофруктами, пыльцой, пергой, облепихой, имбирём и корицей. Банка 350 г или фасовка 1 кг.' },
+  { id: 'comb', name: 'Мёд в сотах', icon: 'i-bee',
+    text: 'Натуральные соты в контейнерах 150 и 350 г и целые секции.' },
+  { id: 'bee', name: 'Пчелопродукция', icon: 'i-cabin',
+    text: 'Пыльца, перга и прополис — в небольшой фасовке и на вес.' },
+  { id: 'gift', name: 'Подарочные наборы', icon: 'i-gift',
+    text: 'Наборы мёда в коробках, бочонки из липы, мёд в шкатулке и подарки для детей. Соберём набор под ваш бюджет.' },
+];
+const catOf = (id) => CATS.find((c) => c.id === id);
+const productUrl = (p) => `product.html?id=${encodeURIComponent(p.id)}`;
+
 /* Полка на первом экране: [id товара, номер фасовки для фото] */
 const SHELF = [['atbashi'], ['gorny'], ['grechka'], ['esparcet'], ['toktogul'], ['soty', 1], ['suhofrukt'], ['immuno']];
 
@@ -419,9 +435,14 @@ function renderCard(p, feature = false) {
   plate.className = 'card__plate';
   plate.appendChild(picture(variantImg(p, vi), `${p.name}, ${v.label}`, art(p.shape, p.tone)));
   if (p.badge) plate.insertAdjacentHTML('beforeend', `<span class="badge">${esc(p.badge)}</span>`);
-  el.appendChild(plate);
+  const link = document.createElement('a');
+  link.className = 'card__link';
+  link.href = productUrl(p);
+  link.setAttribute('aria-label', `${p.name} — подробнее`);
+  link.appendChild(plate);
+  el.appendChild(link);
   el.insertAdjacentHTML('beforeend', `
-    <h3 class="card__name">${esc(p.name)}</h3>
+    <h3 class="card__name"><a href="${productUrl(p)}">${esc(p.name)}</a></h3>
     <p class="card__desc">${esc(autoDesc(p))}</p>
     ${p.variants.length > 1 ? `<div class="variants" role="group" aria-label="Фасовка">${p.variants.map((x, i) =>
       `<button type="button" class="variant" aria-pressed="${i === vi}" data-v="${i}">${esc(x.label)}</button>`).join('')}</div>` : ''}
@@ -522,12 +543,12 @@ const saveCart = () => store.set('lavka_cart_v1', cart);
 const lineOf = (it) => { const p = byId(it.id); const v = p.variants[it.vi]; return { p, v, sum: v.price * it.qty }; };
 const cartTotals = () => cart.reduce((a, it) => { const l = lineOf(it); a.sum += l.sum; a.from = a.from || !!l.v.from; a.qty += it.qty; return a; }, { sum: 0, from: false, qty: 0 });
 
-function addToCart(id, vi) {
+function addToCart(id, vi, qty = 1) {
   const it = cart.find((x) => x.id === id && x.vi === vi);
-  if (it) it.qty += 1; else cart.push({ id, vi, qty: 1 });
+  if (it) it.qty += qty; else cart.push({ id, vi, qty });
   saveCart(); updateCount(true); renderCart();
   const p = byId(id);
-  toast(`Добавлено: ${p.name}, ${p.variants[vi].label}`);
+  toast(`Добавлено: ${p.name}, ${p.variants[vi].label}${qty > 1 ? ' × ' + qty : ''}`);
   track('add_to_cart', { item: id, variant: p.variants[vi].label, price: p.variants[vi].price });
 }
 function updateCount(bump = false) {
@@ -838,6 +859,199 @@ function initCatalogs() {
   $('#catsList').addEventListener('click', (e) => { const a = e.target.closest('[data-cat]'); if (a) track('catalog_download', { catalog: a.dataset.cat }); });
 }
 
+
+/* =========================================================
+   Магазин: shop.html и product.html
+   ========================================================= */
+const PRICE_RANGES = [
+  { id: '', name: 'Любая цена' },
+  { id: '0-200', name: 'до 200 сом', min: 0, max: 200 },
+  { id: '200-500', name: '200–500 сом', min: 200, max: 500 },
+  { id: '500-1000', name: '500–1000 сом', min: 500, max: 1000 },
+  { id: '1000-', name: 'от 1000 сом', min: 1000, max: Infinity },
+];
+const SORTS = [
+  { id: '', name: 'Сначала популярные' },
+  { id: 'cheap', name: 'Сначала дешевле' },
+  { id: 'dear', name: 'Сначала дороже' },
+  { id: 'name', name: 'По названию' },
+];
+const plural = (n, a, b, c) => (n % 10 === 1 && n % 100 !== 11 ? a : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? b : c));
+
+function initShop() {
+  const params = new URLSearchParams(location.search);
+  const state = {
+    cat: catOf(params.get('cat')) ? params.get('cat') : '',
+    price: PRICE_RANGES.some((r) => r.id === params.get('price')) ? params.get('price') : '',
+    sort: SORTS.some((r) => r.id === params.get('sort')) ? params.get('sort') : '',
+    q: params.get('q') || '',
+  };
+
+  // боковое меню
+  const count = (cat) => PRODUCTS.filter((p) => !cat || p.cat === cat).length;
+  $('#shopCats').innerHTML = [{ id: '', name: 'Все товары', icon: 'i-store' }, ...CATS].map((c) => `
+    <li><a href="shop.html${c.id ? '?cat=' + c.id : ''}" data-cat="${c.id}">
+      <span class="ico ico--sm"><svg><use href="#${c.icon}"/></svg></span><span>${esc(c.name)}</span><small>${count(c.id)}</small></a></li>`).join('');
+  $('#shopPrice').innerHTML = PRICE_RANGES.map((r) => `
+    <label class="radio"><input type="radio" name="price" value="${r.id}"><span>${esc(r.name)}</span></label>`).join('');
+  $('#shopSort').innerHTML = SORTS.map((r) => `<option value="${r.id}">${esc(r.name)}</option>`).join('');
+
+  const grid = $('#shopGrid');
+  function apply(push) {
+    const cat = catOf(state.cat);
+    const range = PRICE_RANGES.find((r) => r.id === state.price);
+    const q = state.q.trim().toLowerCase();
+    let list = PRODUCTS.filter((p) => !state.cat || p.cat === state.cat);
+    if (range && range.id) list = list.filter((p) => p.variants.some((v) => v.price >= range.min && v.price < range.max));
+    if (q) list = list.filter((p) => (p.name + ' ' + (p.desc || '')).toLowerCase().includes(q));
+    if (state.sort === 'cheap') list = [...list].sort((a, b) => minPrice(a) - minPrice(b));
+    if (state.sort === 'dear') list = [...list].sort((a, b) => minPrice(b) - minPrice(a));
+    if (state.sort === 'name') list = [...list].sort((a, b) => a.name.localeCompare(b.name, 'ru'));
+
+    const title = cat ? cat.name : 'Все товары';
+    $('#shopTitle').textContent = title;
+    $('#crumbCat').textContent = title;
+    document.title = `${title} — купить в Бишкеке | Лавка мёда`;
+    $('#shopCount').textContent = `${list.length} ${plural(list.length, 'товар', 'товара', 'товаров')}`;
+    $('#shopText').textContent = cat ? cat.text : 'Весь ассортимент Лавки мёда: натуральный мёд, мёд с добавками, мёд в сотах, пчелопродукция и подарочные наборы. Бесплатная доставка по Бишкеку.';
+    $$('#shopCats a').forEach((a) => a.setAttribute('aria-current', a.dataset.cat === state.cat ? 'page' : 'false'));
+    $$('#shopPrice input').forEach((i) => { i.checked = i.value === state.price; });
+    $('#shopSort').value = state.sort;
+    $('#shopSearch').value = state.q;
+    $('#shopReset').hidden = !(state.price || state.q);
+
+    grid.innerHTML = '';
+    list.forEach((p) => grid.appendChild(renderCard(p)));
+    $('#shopEmpty').hidden = list.length > 0;
+
+    const u = new URLSearchParams();
+    Object.entries(state).forEach(([k, v]) => { if (v) u.set(k, v); });
+    const url = 'shop.html' + (u.toString() ? '?' + u : '');
+    if (push) history.pushState(null, '', url); else history.replaceState(null, '', url);
+  }
+
+  $('#shopCats').addEventListener('click', (e) => {
+    const a = e.target.closest('a[data-cat]');
+    if (!a) return;
+    e.preventDefault();
+    state.cat = a.dataset.cat;
+    apply(true);
+    if (innerWidth < 900) $('#shopMain').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  $('#shopPrice').addEventListener('change', (e) => { state.price = e.target.value; apply(); });
+  $('#shopSort').addEventListener('change', (e) => { state.sort = e.target.value; apply(); });
+  let t;
+  $('#shopSearch').addEventListener('input', (e) => { clearTimeout(t); t = setTimeout(() => { state.q = e.target.value; if (state.q.trim()) state.cat = ''; apply(); }, 200); });
+  $('#shopSearchForm').addEventListener('submit', (e) => e.preventDefault());
+  $$('[data-shop-reset]').forEach((b) => b.addEventListener('click', () => { state.price = ''; state.q = ''; apply(); }));
+  window.addEventListener('popstate', () => {
+    const p = new URLSearchParams(location.search);
+    state.cat = catOf(p.get('cat')) ? p.get('cat') : '';
+    apply();
+  });
+  apply();
+}
+
+function initProduct() {
+  const root = $('#product');
+  const p = byId(new URLSearchParams(location.search).get('id'));
+  if (!p) {
+    root.innerHTML = `<div class="pp-missing"><h1>Товар не найден</h1><p>Возможно, ссылка устарела.</p><a class="btn btn--green btn--lg" href="shop.html">Перейти в магазин</a></div>`;
+    return;
+  }
+  const cat = catOf(p.cat);
+  document.title = `${p.name} — купить в Бишкеке | Лавка мёда`;
+  const md = $('meta[name="description"]');
+  if (md) md.content = `${p.name}: ${p.variants.map((v) => v.label).join(', ')}. Цена от ${minPrice(p)} сом. Бесплатная доставка по Бишкеку.`;
+  $('#crumbCat').textContent = cat.name;
+  $('#crumbCat').href = 'shop.html?cat=' + cat.id;
+  $('#crumbName').textContent = p.name;
+
+  const st = { vi: 0, qty: 1 };
+  const imgs = [...new Set([p.img, ...p.variants.map((v) => v.img).filter(Boolean)])];
+
+  root.innerHTML = `
+    <div class="pp">
+      <div class="pp__gallery">
+        <div class="pp__plate" id="ppPlate"></div>
+        ${imgs.length > 1 ? `<div class="pp__thumbs" id="ppThumbs">${imgs.map((src, i) => `<button type="button" data-img="${src}" aria-label="Фото ${i + 1}"><img src="${src}" alt="" loading="lazy" width="80" height="80"></button>`).join('')}</div>` : ''}
+      </div>
+      <div class="pp__info">
+        <p class="kicker">${esc(cat.name)}</p>
+        <h1 class="pp__title">${esc(p.name)}</h1>
+        <p class="pp__desc">${esc(autoDesc(p))}</p>
+        ${p.variants.length > 1 ? `<p class="pp__label">Фасовка</p><div class="variants" role="group" aria-label="Фасовка" id="ppVariants">${p.variants.map((v, i) => `<button type="button" class="variant" data-v="${i}">${esc(v.label)}</button>`).join('')}</div>` : `<p class="pp__label">Фасовка: <b>${esc(p.variants[0].label)}</b></p>`}
+        <div class="pp__buy">
+          <div id="ppPrice"></div>
+          <div class="qty" aria-label="Количество">
+            <button type="button" data-step="-1" aria-label="Меньше">−</button>
+            <input id="ppQty" type="number" min="1" max="999" value="1" inputmode="numeric" aria-label="Количество">
+            <button type="button" data-step="1" aria-label="Больше">+</button>
+          </div>
+        </div>
+        <p class="pp__sum" id="ppSum"></p>
+        <div class="pp__btns">
+          <button type="button" class="btn btn--green btn--lg" id="ppAdd"><svg class="u" aria-hidden="true"><use href="#u-cart"/></svg>В корзину</button>
+          <a class="btn btn--outline btn--lg" id="ppOne" href="#" target="_blank" rel="noopener"><svg class="u" aria-hidden="true"><use href="#u-wa"/></svg>Купить в 1 клик</a>
+        </div>
+        <ul class="pp__perks">
+          <li><span class="ico ico--sm"><svg><use href="#i-truck"/></svg></span>Бесплатная доставка по&nbsp;Бишкеку</li>
+          <li><span class="ico ico--sm"><svg><use href="#i-cash"/></svg></span>Наличный и&nbsp;безналичный расчёт</li>
+          <li><span class="ico ico--sm"><svg><use href="#i-return"/></svg></span>Обмен и&nbsp;возврат</li>
+          <li><span class="ico ico--sm"><svg><use href="#i-cert"/></svg></span>Продукция сертифицирована</li>
+        </ul>
+      </div>
+    </div>
+    <div class="pp__more">
+      <section>
+        <h2>Фасовка и&nbsp;цены</h2>
+        <table class="ptable"><thead><tr><th>Фасовка</th><th>Цена</th></tr></thead>
+          <tbody>${p.variants.map((v) => `<tr><td>${esc(v.label)}</td><td>${v.from ? 'от ' : ''}${fmt(v.price)}</td></tr>`).join('')}</tbody></table>
+        ${p.variants.some((v) => v.from) ? '<p class="catalog__note">Цены с&nbsp;пометкой «от» подтвердим при заказе.</p>' : ''}
+      </section>
+      <section>
+        <h2>Доставка и&nbsp;оплата</h2>
+        <p>Доставляем бесплатно по&nbsp;Бишкеку. Заявки принимаем круглосуточно, работаем 6&nbsp;дней в&nbsp;неделю. Можно забрать самим: ${esc(CONFIG.ADDRESS)}.</p>
+        <p>Оплата наличными или безналичным переводом. Для кафе, ресторанов и&nbsp;магазинов — <a href="index.html#business">оптовые цены</a>.</p>
+      </section>
+    </div>`;
+
+  const plate = $('#ppPlate');
+  const show = (src) => {
+    plate.innerHTML = '';
+    plate.appendChild(picture(src, p.name, art(p.shape, p.tone), { eager: true }));
+    $$('#ppThumbs button').forEach((b) => b.setAttribute('aria-current', b.dataset.img === src));
+  };
+  function update(changeImg) {
+    const v = p.variants[st.vi];
+    $$('#ppVariants .variant').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.v === st.vi));
+    $('#ppPrice').innerHTML = hexHTML(v.price, v.from, true);
+    $('#ppQty').value = st.qty;
+    $('#ppSum').textContent = st.qty > 1 ? `${st.qty} × ${fmt(v.price)} = ${v.from ? 'от ' : ''}${fmt(v.price * st.qty)}` : '';
+    $('#ppOne').href = waLink(`Здравствуйте! Хочу купить: ${p.name}, ${v.label} × ${st.qty} — ${v.from ? 'от ' : ''}${fmt(v.price * st.qty)}.`);
+    if (changeImg) show(variantImg(p, st.vi));
+  }
+  root.addEventListener('click', (e) => {
+    const vb = e.target.closest('[data-v]');
+    if (vb) { st.vi = +vb.dataset.v; update(true); }
+    const qb = e.target.closest('[data-step]');
+    if (qb) { st.qty = Math.min(999, Math.max(1, st.qty + +qb.dataset.step)); update(); }
+    const tb = e.target.closest('[data-img]');
+    if (tb) show(tb.dataset.img);
+  });
+  $('#ppQty').addEventListener('change', (e) => { st.qty = Math.min(999, Math.max(1, parseInt(e.target.value, 10) || 1)); update(); });
+  $('#ppAdd').addEventListener('click', () => addToCart(p.id, st.vi, st.qty));
+  $('#ppOne').addEventListener('click', () => track('one_click', { item: p.id }));
+  update(true);
+
+  // похожие товары
+  const rel = PRODUCTS.filter((x) => x.cat === p.cat && x.id !== p.id);
+  const more = (rel.length >= 4 ? rel : [...rel, ...PRODUCTS.filter((x) => x.cat !== p.cat && x.cat !== 'gift')]).slice(0, 4);
+  const rg = $('#related');
+  more.forEach((x) => rg.appendChild(renderCard(x)));
+  track('view_item', { item: p.id });
+}
+
 /* =========================================================
    Для бизнеса
    ========================================================= */
@@ -887,11 +1101,11 @@ function initContacts() {
   });
   $$('.js-insta').forEach((a) => { if (CONFIG.INSTAGRAM) { a.href = CONFIG.INSTAGRAM; a.hidden = false; } });
   const q = encodeURIComponent('Бишкек, ' + CONFIG.ADDRESS.replace(/^г\.\s*Бишкек,\s*/, ''));
-  $('#map2gis').href = 'https://2gis.kg/bishkek/search/' + q;
-  $('#mapGoogle').href = 'https://www.google.com/maps/search/?api=1&query=' + q;
+  if ($('#map2gis')) $('#map2gis').href = 'https://2gis.kg/bishkek/search/' + q;
+  if ($('#mapGoogle')) $('#mapGoogle').href = 'https://www.google.com/maps/search/?api=1&query=' + q;
   $('#year').textContent = new Date().getFullYear();
 
-  if (STORES.length) {
+  if (STORES.length && $('#stores')) {
     $('#stores').hidden = false;
     $('#storesList').innerHTML = STORES.map((s) => `<li><b>${esc(s.name)}</b><br>${esc(s.address)} · <a href="https://2gis.kg/bishkek/search/${encodeURIComponent(s.address)}" target="_blank" rel="noopener">на карте</a></li>`).join('');
   }
@@ -939,7 +1153,7 @@ function initHeader() {
 function initMobileBar() {
   const bar = $('#mbar');
   const hero = $('.hero');
-  if ('IntersectionObserver' in window) {
+  if (hero && 'IntersectionObserver' in window) {
     new IntersectionObserver(([e]) => bar.classList.toggle('is-visible', !e.isIntersecting), { rootMargin: '-120px 0px 0px 0px' }).observe(hero);
   } else bar.classList.add('is-visible');
   document.addEventListener('focusin', (e) => { if (e.target.matches('input, textarea, select')) document.body.classList.add('form-focus'); });
@@ -952,15 +1166,19 @@ document.addEventListener('DOMContentLoaded', () => {
   initFallbacks();
   initContacts();
   initHeader();
-  const selectTab = initTabs();
-  renderCatalog('honey');
-  renderShelf(selectTab);
-  renderGifts();
-  initCalc();
-  initNewYear();
-  initCatalogs();
-  initWorks();
-  initB2B();
+  if ($('#catalogTabs')) {
+    const selectTab = initTabs();
+    renderCatalog('honey');
+    renderShelf(selectTab);
+    renderGifts();
+    initCalc();
+    initNewYear();
+    initCatalogs();
+    initWorks();
+    initB2B();
+  }
+  if ($('#shopGrid')) initShop();
+  if ($('#product')) initProduct();
   initCart();
   initMobileBar();
 });
