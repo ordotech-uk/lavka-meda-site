@@ -82,7 +82,7 @@
         <li><a href="#gifts">Подарки</a></li>
         <li><a href="#bonbon">Бонбоньерки</a></li>
         <li><a href="#business">Для бизнеса</a></li>
-        <li><a href="#about">О нас</a></li>
+        <li><a href="#catalogs">Каталоги</a></li>
         <li><a href="#contacts">Контакты</a></li>
       </ul>
       <div class="nav__contacts">
@@ -213,7 +213,7 @@
         <div>
           <p class="kicker kicker--light">бонбоньерки с&nbsp;мёдом</p>
           <h2>Подарок каждому гостю на&nbsp;свадьбу, той или&nbsp;юбилей</h2>
-          <p class="bonbon__sub">От&nbsp;30&nbsp;штук · от&nbsp;70&nbsp;сом за&nbsp;штуку · срок изготовления&nbsp;— от&nbsp;1 до&nbsp;7&nbsp;дней</p>
+          <p class="bonbon__sub">От&nbsp;30&nbsp;штук · от&nbsp;70&nbsp;сом за&nbsp;штуку · срок изготовления&nbsp;— от&nbsp;1 до&nbsp;7&nbsp;дней. Подберём оформление под ваш праздник.</p>
         </div>
         <figure class="bonbon__hero"><img src="img/bon-row.webp" alt="Ряд бонбоньерок с мёдом" width="560" height="320" loading="lazy" data-fallback="bonrow"></figure>
       </div>
@@ -311,6 +311,32 @@
     </div>
   </section>
 
+
+  <!-- 7б. Новогодние подарки -->
+  <section class="section newyear" id="newyear">
+    <div class="container">
+      <div class="section__head">
+        <p class="kicker">новогодние подарки</p>
+        <h2>Наборы «Собери сам»</h2>
+        <p class="section__lead">Выберите упаковку и&nbsp;наполнение&nbsp;— соберём набор и&nbsp;празднично оформим. Есть своя идея? Пришлите фото или список&nbsp;— всё найдём и&nbsp;упакуем под ваш бренд.</p>
+      </div>
+      <div class="ny__grid">
+        <div>
+          <h3 class="ny__h">Наполнение</h3>
+          <ul class="ny__list" id="nyFill"></ul>
+          <h3 class="ny__h">Упаковка</h3>
+          <ul class="ny__list" id="nyPack"></ul>
+          <div class="ny__cta">
+            <p><b>Готовые наборы&nbsp;— от&nbsp;500 до&nbsp;5000&nbsp;сом.</b> Подарки для коллег и&nbsp;партнёров соберём под ваш бренд.</p>
+            <a class="btn btn--green btn--lg js-wa" href="#" data-wa-text="Здравствуйте! Хочу собрать новогодний подарочный набор."><svg class="u" aria-hidden="true"><use href="#u-wa"/></svg>Собрать набор в&nbsp;WhatsApp</a>
+            <a class="ny__pdf" href="catalogs/lavka-meda-novogodnij.pdf" target="_blank" rel="noopener">Новогодний каталог, PDF</a>
+          </div>
+        </div>
+        <ul class="ny__gallery" id="nyGallery" aria-label="Примеры наборов"></ul>
+      </div>
+    </div>
+  </section>
+
   <!-- 8. Для бизнеса -->
   <section class="section b2b" id="business">
     <div class="container">
@@ -330,7 +356,7 @@
             <li><span class="ico ico--sm"><svg><use href="#i-store"/></svg></span><span><b>Порционный мёд под бренд</b>упакуем стики с&nbsp;вашим логотипом</span></li>
             <li><span class="ico ico--sm"><svg><use href="#i-cash"/></svg></span><span><b>Оплата</b>наличный и&nbsp;безналичный расчёт</span></li>
           </ul>
-          <figure class="b2b__photo"><img src="img/vedro.webp" alt="Мёд в ведре для кухни" width="360" height="360" loading="lazy" data-fallback="bucket"></figure>
+          <figure class="b2b__photo"><img src="img/horeca.webp" alt="Мёд для кухни в фасовке 1, 2 и 7 кг" width="360" height="360" loading="lazy" data-fallback="bucket"></figure>
         </div>
 
         <form class="form-card" id="b2bForm" novalidate>
@@ -383,13 +409,26 @@
         <p class="kicker">о нас</p>
         <h2>«Лавка мёда»&nbsp;— это наше пчелохозяйство и&nbsp;наша лавка</h2>
         <p>Мы работаем с&nbsp;2016&nbsp;года. Продаём мёд собственного пчелохозяйства оптом и&nbsp;в&nbsp;розницу. Сами фасуем, упаковываем и&nbsp;готовим мёд на&nbsp;заказ: от&nbsp;маленькой баночки в&nbsp;подарок до&nbsp;стиков для кафе.</p>
-        <p>Продукция сертифицирована. Заявки принимаем круглосуточно, работаем 6&nbsp;дней в&nbsp;неделю.</p>
+        <p>Продукция сертифицирована. Работаем с&nbsp;пчеловодами, гипер- и&nbsp;супермаркетами. Заявки принимаем круглосуточно, работаем 6&nbsp;дней в&nbsp;неделю.</p>
         <blockquote class="quote">В&nbsp;ложке мёда&nbsp;— пол-аптеки<cite>слоган «Лавки мёда»</cite></blockquote>
       </div>
       <div class="about__media">
         <figure class="about__ph about__ph--a"><img src="img/soty-ramka.webp" alt="Рамка с сотовым мёдом" width="520" height="620" loading="lazy" data-fallback="emblem"></figure>
         <figure class="about__ph about__ph--b"><img src="img/stream.webp" alt="Струя мёда" width="360" height="360" loading="lazy" data-fallback="hide"></figure>
       </div>
+    </div>
+  </section>
+
+
+  <!-- 9б. Каталоги -->
+  <section class="section" id="catalogs">
+    <div class="container">
+      <div class="section__head">
+        <p class="kicker">каталоги</p>
+        <h2>Скачайте каталог и&nbsp;выберите спокойно</h2>
+        <p class="section__lead">Те же каталоги, что мы отправляем в&nbsp;WhatsApp. Можно переслать коллегам или распечатать.</p>
+      </div>
+      <ul class="cats" id="catsList"></ul>
     </div>
   </section>
 
@@ -463,6 +502,8 @@
         <li><a href="#bonbon">Бонбоньерки</a></li>
         <li><a href="#business">Для бизнеса</a></li>
         <li><a href="#about">О нас</a></li>
+        <li><a href="#newyear">Новогодние подарки</a></li>
+        <li><a href="#catalogs">Каталоги PDF</a></li>
         <li><a href="#delivery">Доставка и оплата</a></li>
       </ul>
     </nav>
@@ -476,7 +517,7 @@
     </div>
   </div>
   <div class="container footer__bottom">
-    <span>© Лавка мёда, 2016–<span id="year">2026</span></span>
+    <span>© Лавка мёда, 2016–<span id="year">2026</span> · ИП&nbsp;Сманалиев&nbsp;М.&nbsp;М.</span>
     <span class="footer__demo">Демо-версия сайта — OrdoTech</span>
   </div>
 </footer>

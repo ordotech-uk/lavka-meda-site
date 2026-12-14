@@ -27,23 +27,30 @@ const STORES = [];
 const PRODUCTS = [
   // Натуральный мёд
   { id: 'atbashi', cat: 'honey', name: 'Ат-Башинский мёд', short: 'Ат-Башинский', img: 'img/atbashi.webp', tone: '#F4DE9A',
+    desc: 'Фасовка от 140 г до 1,5 кг и весовой мёд (цена за 1 кг).',
     variants: [
-      { label: '140 г', price: 85 }, { label: '200 г', price: 110 }, { label: '350 г', price: 170 },
-      { label: '500 г', price: 225, img: 'img/atbashi500.webp' }, { label: '1 кг', price: 405 }, { label: '1,5 кг', price: 595 },
+      { label: '140 г', price: 85, img: 'img/atbashi140.webp' }, { label: '200 г', price: 110, img: 'img/atbashi200.webp' },
+      { label: '350 г', price: 170, img: 'img/atbashi.webp' }, { label: '500 г', price: 225, img: 'img/atbashi500.webp' },
+      { label: '1 кг', price: 405, img: 'img/atbashi1000.webp' }, { label: '1,5 кг', price: 595, img: 'img/atbashi1500.webp' },
+      { label: 'На вес, в таре', price: 400, img: 'img/atbashi-tara.webp' }, { label: 'На вес, в ведре', price: 350, img: 'img/atbashi-vedro.webp' },
     ] },
   { id: 'gorny', cat: 'honey', name: 'Горный мёд', short: 'Горный', img: 'img/gorny.webp', tone: '#E8A626',
+    desc: 'Фасовка от 150 г до 1,6 кг и весовой мёд (цена за 1 кг).',
     variants: [
-      { label: '150 г', price: 85 }, { label: '230 г', price: 110 }, { label: '350 г', price: 170 }, { label: '500 г', price: 225 },
-      { label: '800 г', price: 330 }, { label: '1,2 кг', price: 480 }, { label: '1,6 кг', price: 600 },
+      { label: '150 г', price: 85, img: 'img/gorny150.webp' }, { label: '230 г', price: 110, img: 'img/gorny230.webp' },
+      { label: '350 г', price: 170, img: 'img/gorny.webp' }, { label: '500 г', price: 225, img: 'img/gorny500.webp' },
+      { label: '800 г', price: 330, img: 'img/gorny800.webp' }, { label: '1,2 кг', price: 480, img: 'img/gorny1200.webp' },
+      { label: '1,6 кг', price: 600, img: 'img/gorny1600.webp' },
+      { label: 'На вес, в таре', price: 400, img: 'img/gorny-tara.webp' }, { label: 'На вес, в ведре', price: 350, img: 'img/stream.webp' },
     ] },
   { id: 'grechka', cat: 'honey', name: 'Гречишный мёд', short: 'Гречишный', img: 'img/grechka.webp', tone: '#8A4515',
-    variants: [{ label: '350 г', price: 170 }, { label: '500 г', price: 225 }, { label: '1 кг', price: 400, from: true }] },
+    variants: [{ label: '350 г', price: 170 }, { label: '500 г', price: 225, img: 'img/grechka500.webp' }, { label: '1 кг', price: 400, from: true, img: 'img/grechka1000.webp' }] },
   { id: 'podsolnuh', cat: 'honey', name: 'Подсолнечниковый мёд', short: 'Подсолнечниковый', img: 'img/podsolnuh.webp', tone: '#F2B421',
     variants: [{ label: '1 кг', price: 400, from: true }] },
   { id: 'esparcet', cat: 'honey', name: 'Эспарцетовый мёд', short: 'Эспарцетовый', img: 'img/esparcet.webp', tone: '#F6D272',
-    variants: [{ label: '350 г', price: 170 }, { label: '1 кг', price: 350, from: true }] },
+    variants: [{ label: '350 г', price: 170 }, { label: '1 кг', price: 350, from: true, img: 'img/esparcet1000.webp' }] },
   { id: 'toktogul', cat: 'honey', name: 'Токтогульский мёд', short: 'Токтогульский', img: 'img/toktogul.webp', tone: '#E9B44C',
-    variants: [{ label: '350 г', price: 170 }, { label: '1 кг', price: 350, from: true }] },
+    variants: [{ label: '350 г', price: 170 }, { label: '1 кг', price: 350, from: true, img: 'img/toktogul1000.webp' }] },
 
   // Мёд в сотах
   { id: 'soty', cat: 'comb', name: 'Мёд в сотах', short: 'В сотах', img: 'img/soty350.webp', tone: '#EDA51F', shape: 'comb',
@@ -54,28 +61,28 @@ const PRODUCTS = [
     ] },
 
   // Смеси
-  { id: 'oreh', cat: 'mix', name: 'Мёд с грецкими орехами', img: 'img/oreh.webp', tone: '#B9772C', desc: 'Мёд и грецкие орехи.',
+  { id: 'oreh', cat: 'mix', name: 'Мёд с грецкими орехами', img: 'img/oreh.webp', tone: '#B9772C', desc: 'Состав: горный мёд, грецкие орехи.',
     variants: [{ label: '350 г', price: 260 }] },
   { id: 'suhofrukt', cat: 'mix', name: 'Мёд с орехами и сухофруктами', short: 'С сухофруктами', img: 'img/suhofrukt.webp', tone: '#A35B29', desc: 'Мёд, орехи и сухофрукты.',
     variants: [{ label: '350 г', price: 260 }] },
   { id: 'megamix', cat: 'mix', name: 'Мега микс', img: 'img/megamix.webp', tone: '#8E4B22', desc: 'Мёд с орехами и сухофруктами.',
     variants: [{ label: '350 г', price: 260 }] },
   { id: 'immuno', cat: 'mix', name: 'Иммунносмесь', short: 'Иммунносмесь', img: 'img/immuno.webp', tone: '#9D5B1F',
-    variants: [{ label: '350 г', price: 260 }, { label: '1 кг', price: 550, from: true }] },
+    variants: [{ label: '350 г', price: 260 }, { label: '1 кг', price: 550, from: true, img: 'img/immuno1000.webp' }] },
   { id: 'pylca-med', cat: 'mix', name: 'Мёд с пыльцой', img: 'img/pylca-med.webp', tone: '#E39A1C',
-    variants: [{ label: '350 г', price: 260 }, { label: '1 кг', price: 450, from: true }] },
+    variants: [{ label: '350 г', price: 260 }, { label: '1 кг', price: 450, from: true, img: 'img/pylca-med1000.webp' }] },
   { id: 'perga-med', cat: 'mix', name: 'Мёд с пергой', img: 'img/perga-med.webp', tone: '#87501F',
-    variants: [{ label: '350 г', price: 260 }, { label: '1 кг', price: 450, from: true }] },
-  { id: 'oblepiha', cat: 'mix', name: 'Мёд с облепихой', img: 'img/oblepiha.webp', tone: '#E8781E',
-    variants: [{ label: '350 г', price: 260 }, { label: '1 кг', price: 450, from: true }] },
+    variants: [{ label: '350 г', price: 260 }, { label: '1 кг', price: 450, from: true, img: 'img/perga-med1000.webp' }] },
+  { id: 'oblepiha', cat: 'mix', name: 'Мёд с облепихой', img: 'img/oblepiha.webp', tone: '#E8781E', desc: 'Состав: эспарцетовый мёд, облепиха.',
+    variants: [{ label: '350 г', price: 260 }, { label: '1 кг', price: 450, from: true, img: 'img/oblepiha1000.webp' }] },
   { id: 'imbir', cat: 'mix', name: 'Мёд с имбирём', img: 'img/imbir.webp', tone: '#D9A441',
-    variants: [{ label: '350 г', price: 260 }, { label: '1 кг', price: 450, from: true }] },
+    variants: [{ label: '350 г', price: 260 }, { label: '1 кг', price: 450, from: true, img: 'img/imbir1000.webp' }] },
   { id: 'koriza', cat: 'mix', name: 'Мёд с корицей', img: 'img/koriza.webp', tone: '#93592B',
-    variants: [{ label: '350 г', price: 260 }, { label: '1 кг', price: 450, from: true }] },
+    variants: [{ label: '350 г', price: 260 }, { label: '1 кг', price: 450, from: true, img: 'img/koriza1000.webp' }] },
   { id: 'propolis-med', cat: 'mix', name: 'Мёд с прополисом', img: 'img/propolis-med.webp', tone: '#77502A',
-    variants: [{ label: '350 г', price: 260 }, { label: '1 кг', price: 450, from: true }] },
+    variants: [{ label: '350 г', price: 260 }, { label: '1 кг', price: 450, from: true, img: 'img/propolis-med1000.webp' }] },
   { id: 'tmin', cat: 'mix', name: 'Мёд с тмином', img: 'img/tmin.webp', tone: '#9A6B2E',
-    variants: [{ label: '350 г', price: 260 }, { label: '1 кг', price: 450, from: true }] },
+    variants: [{ label: '350 г', price: 260 }, { label: '1 кг', price: 450, from: true, img: 'img/tmin1000.webp' }] },
   { id: 'mumie', cat: 'mix', name: 'Мёд с мумиё', img: 'img/mumie.webp', tone: '#4E2D17',
     variants: [{ label: '1 кг', price: 450, from: true }] },
 
@@ -88,18 +95,20 @@ const PRODUCTS = [
     variants: [{ label: '10 г', price: 100 }, { label: '1 кг', price: 5000 }] },
 
   // Подарки (первый — крупной карточкой)
-  { id: 'nabor6', cat: 'gift', name: 'Набор 6 в 1', img: 'img/nabor6.webp', shape: 'box', tone: '#F2B421', desc: 'Шесть видов мёда в одной подарочной коробке.',
+  { id: 'nabor6', cat: 'gift', name: 'Набор 6 в 1', img: 'img/nabor6.webp', shape: 'box', tone: '#F2B421', desc: 'С орехами и сухофруктами, Ат-Башинский, горный, в сотах, с облепихой, Иммунносмесь.',
     variants: [{ label: 'Набор', price: 1950 }] },
   { id: 'nabor4', cat: 'gift', name: 'Набор 4 в 1', img: 'img/nabor4.webp', shape: 'box', tone: '#E8A626', desc: 'Четыре вида мёда в коробке.',
     variants: [{ label: 'Набор', price: 1450 }] },
-  { id: 'nabor2', cat: 'gift', name: 'Набор 2 в 1', img: 'img/nabor2.webp', shape: 'box', tone: '#F4DE9A', desc: 'Два вида мёда в коробке.',
+  { id: 'nabor2', cat: 'gift', name: 'Набор 2 в 1', img: 'img/nabor2.webp', shape: 'box', tone: '#F4DE9A', desc: 'Два вида на выбор из четырёх: с орехами и сухофруктами, Ат-Башинский, горный, в сотах.',
     variants: [{ label: 'Набор', price: 950 }] },
   { id: 'shkatulka', cat: 'gift', name: 'Сотовый мёд в шкатулке', img: 'img/shkatulka.webp', shape: 'comb', tone: '#EDA51F', desc: 'Мёд в сотах в деревянной шкатулке.',
     variants: [{ label: 'Шкатулка', price: 750 }] },
-  { id: 'bochonki', cat: 'gift', name: 'Бочонок из липы', img: 'img/bochonki.webp', shape: 'barrel', tone: '#E8A626', desc: 'Мёд в деревянном бочонке из липы.',
+  { id: 'bochonki', cat: 'gift', name: 'Бочонок из липы', img: 'img/bochonki.webp', shape: 'barrel', tone: '#E8A626', desc: 'Бочонок из липы, изнутри обработан пчелиным воском.',
     variants: [{ label: '300 г', price: 800 }, { label: '500 г', price: 1000 }, { label: '1 кг', price: 1500 }] },
-  { id: 'kids', cat: 'gift', name: 'Детский подарок «Ми-мишки»', img: 'img/igrushki.webp', shape: 'box', tone: '#F6D272', desc: 'Мёд и игрушка в одной коробке.',
-    variants: [{ label: 'С игрушкой', price: 100 }, { label: 'В домике', price: 150 }] },
+  { id: 'kids', cat: 'gift', name: 'Мёд с игрушкой «Ми-мишки»', img: 'img/igrushki.webp', shape: 'box', tone: '#F6D272', desc: 'Мёд и игрушка в одной коробке — подарок для детей.',
+    variants: [{ label: '1 шт.', price: 100 }] },
+  { id: 'domik', cat: 'gift', name: 'Мёд в домике', img: 'img/domik.webp', shape: 'box', tone: '#E8A626', desc: 'Баночки мёда в деревянном домике.',
+    variants: [{ label: '1 шт.', price: 150 }] },
 ];
 
 /* Полка на первом экране: [id товара, номер фасовки для фото] */
@@ -110,6 +119,36 @@ const B2B = [
   { name: 'Горный', kg: 350, stick: 8 },
   { name: 'Эспарцетовый', kg: 350, stick: 8 },
   { name: 'Ат-Башинский', kg: 400, stick: 10 },
+];
+
+/* Новогодние подарки (по новогоднему каталогу) */
+const NEW_YEAR = {
+  fill: [
+    { name: 'Мёд в баночках 40–350 г', price: 'от 70 сом' },
+    { name: 'Чай: чёрный, зелёный, фруктовый — 19 видов', price: '150 сом / 50 г' },
+    { name: 'Шоколад и конфеты', price: 'от 60 сом' },
+    { name: 'Орехи и сухофрукты', price: '500–4500 сом / кг' },
+    { name: 'Крем и мыло', price: '300–900 сом' },
+    { name: 'Свечи восковые и ароматические', price: '100–1200 сом' },
+  ],
+  pack: [
+    { name: 'Коробки крафт и с бантиками', price: '100–800 сом' },
+    { name: 'Корзины', price: '100–1800 сом' },
+    { name: 'Деревянные ящики и шкатулки', price: '100–1500 сом' },
+    { name: 'Бочонки из липы', price: 'от 800 сом' },
+    { name: 'Шопперы и сумки', price: '300–1500 сом' },
+    { name: 'Мешочки', price: '10–500 сом' },
+  ],
+  gallery: ['img/ny/ny22.webp', 'img/ny/ny18.webp', 'img/ny/ny20.webp', 'img/ny/ny23.webp', 'img/ny/ny25.webp', 'img/ny/ny28.webp',
+    'img/ny/ny29.webp', 'img/ny/ny04.webp', 'img/ny/ny08.webp', 'img/ny/ny12.webp', 'img/ny/ny13.webp'],
+};
+
+/* Каталоги для скачивания (лёгкие копии PDF клиента) */
+const CATALOGS = [
+  { title: 'Каталог 2026', text: 'Весь мёд, смеси, пчелопродукция и подарочные наборы.', file: 'catalogs/lavka-meda-katalog-2026.pdf', cover: 'img/cover-2026.webp', pages: 62, size: '4,9 МБ' },
+  { title: 'Бонбоньерки', text: 'Цены, объёмы, дополнительные элементы и наши работы.', file: 'catalogs/lavka-meda-bonbonerki.pdf', cover: 'img/cover-bonbon.webp', pages: 12, size: '1,4 МБ' },
+  { title: 'Новогодний каталог', text: 'Наборы «Собери сам»: наполнение, упаковка и готовые подарки.', file: 'catalogs/lavka-meda-novogodnij.pdf', cover: 'img/cover-ny.webp', pages: 29, size: '4 МБ' },
+  { title: 'Для кафе и ресторанов', text: 'Коммерческое предложение для HoReCa с ценами.', file: 'catalogs/lavka-meda-horeca.pdf', cover: 'img/cover-horeca.webp', pages: 1, size: '0,1 МБ' },
 ];
 
 /* Калькулятор бонбоньерок */
@@ -133,7 +172,7 @@ const BONBON = {
     { id: 'bag', name: 'Мешочек', price: 20 },
     { id: 'keyring', name: 'Брелок', price: 20 },
   ],
-  works: ['img/bon-works1.webp', 'img/bon-works2.webp', 'img/bon350.webp', 'img/bon250.webp', 'img/bon150.webp', 'img/bon100.webp', 'img/bon40.webp'],
+  works: ['img/bon-works1.webp', 'img/bon40.webp', 'img/bon100.webp', 'img/bon150.webp', 'img/bon250.webp', 'img/bon-works2.webp', 'img/bon350.webp'],
 };
 
 /* =========================================================
@@ -654,7 +693,7 @@ function initCalc() {
     lab.className = 'vol';
     lab.innerHTML = `<input type="radio" name="vol" value="${i}" ${i === calc.vol ? 'checked' : ''}>
       <span class="vol__box"><span class="vol__pic" style="height:${h}px"></span><span class="vol__g">${v.g} г</span><span class="vol__p">${fmt(v.price)}</span></span>`;
-    $('.vol__pic', lab).appendChild(picture(v.img, `Бонбоньерка ${v.g} г`, art('bonbon', '#F2B421')));
+    $('.vol__pic', lab).innerHTML = art('bonbon', ['#F4DE9A', '#F6D272', '#F2B421', '#E8A626', '#E39A1C'][i]);
     vols.appendChild(lab);
   });
   vols.addEventListener('change', (e) => { calc.vol = +e.target.value; updateCalc(); });
@@ -750,37 +789,53 @@ function updateCalc() {
 
 function initWorks() {
   const grid = $('#worksGrid');
-  const items = [];
-  BONBON.works.forEach((src, i) => {
-    const li = document.createElement('li');
-    if (/works/.test(src)) li.classList.add('is-photo');
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.setAttribute('aria-label', 'Открыть фото работы ' + (i + 1));
-    const img = new Image();
-    img.loading = 'lazy'; img.alt = 'Бонбоньерка с мёдом'; img.width = 400; img.height = 400;
-    img.onerror = () => { li.remove(); if (!grid.children.length) $('#works').hidden = true; };
-    img.src = src;
-    b.appendChild(img);
-    li.appendChild(b);
-    grid.appendChild(li);
-    items.push(src);
-    b.addEventListener('click', () => openLightbox(src));
-  });
-  const lb = $('#lightbox');
-  const lbImg = $('#lbImg');
-  let cur = 0;
-  function visible() { return $$('#worksGrid img').map((i) => i.getAttribute('src')); }
-  function openLightbox(src) {
-    const list = visible(); cur = list.indexOf(src);
-    lbImg.src = src; lbImg.alt = 'Бонбоньерка с мёдом';
+  grid.innerHTML = BONBON.works.map((src, i) =>
+    `<li><button type="button" data-lightbox="works" data-src="${src}" aria-label="Открыть фото работы ${i + 1}"><img src="${src}" alt="Бонбоньерки с мёдом" width="400" height="400" loading="lazy"></button></li>`).join('');
+  $$('img', grid).forEach((img) => img.addEventListener('error', () => { img.closest('li').remove(); if (!grid.children.length) $('#works').hidden = true; }));
+
+  const lb = $('#lightbox'), lbImg = $('#lbImg');
+  let list = [], cur = 0;
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-lightbox]');
+    if (!b) return;
+    list = $$(`[data-lightbox="${b.dataset.lightbox}"]`).map((x) => x.dataset.src);
+    cur = list.indexOf(b.dataset.src);
+    lbImg.src = b.dataset.src; lbImg.alt = $('img', b).alt;
     if (lb.showModal) lb.showModal(); else lb.setAttribute('open', '');
-  }
-  function go(d) { const list = visible(); cur = (cur + d + list.length) % list.length; lbImg.src = list[cur]; }
+  });
+  const go = (d) => { cur = (cur + d + list.length) % list.length; lbImg.src = list[cur]; };
   $$('[data-lb]', lb).forEach((b) => b.addEventListener('click', () => go(+b.dataset.lb)));
   $('[data-lb-close]', lb).addEventListener('click', () => lb.close());
   lb.addEventListener('click', (e) => { if (e.target === lb) lb.close(); });
   lb.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); });
+}
+
+/* =========================================================
+   Новогодние подарки и каталоги
+   ========================================================= */
+function initNewYear() {
+  const li = (x) => `<li><span>${esc(x.name)}</span><b>${esc(x.price)}</b></li>`;
+  $('#nyFill').innerHTML = NEW_YEAR.fill.map(li).join('');
+  $('#nyPack').innerHTML = NEW_YEAR.pack.map(li).join('');
+  $('#nyGallery').innerHTML = NEW_YEAR.gallery.map((src, i) =>
+    `<li><button type="button" data-lightbox="ny" data-src="${src}" aria-label="Открыть фото набора ${i + 1}"><img src="${src}" alt="Новогодний подарочный набор" width="1100" height="778" loading="lazy"></button></li>`).join('');
+}
+function initCatalogs() {
+  const word = (n) => (n % 10 === 1 && n % 100 !== 11 ? 'страница' : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'страницы' : 'страниц'));
+  $('#catsList').innerHTML = CATALOGS.map((c) => `
+    <li class="cat">
+      <a class="cat__cover" href="${c.file}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="${c.cover}" alt="" loading="lazy" width="560" height="396"></a>
+      <div class="cat__body">
+        <h3>${esc(c.title)}</h3>
+        <p>${esc(c.text)}</p>
+        <p class="cat__meta">PDF · ${c.pages} ${word(c.pages)} · ${c.size}</p>
+        <div class="cat__btns">
+          <a class="btn btn--outline" href="${c.file}" target="_blank" rel="noopener" data-cat="${esc(c.title)}">Открыть</a>
+          <a class="btn btn--green" href="${c.file}" download data-cat="${esc(c.title)}">Скачать</a>
+        </div>
+      </div>
+    </li>`).join('');
+  $('#catsList').addEventListener('click', (e) => { const a = e.target.closest('[data-cat]'); if (a) track('catalog_download', { catalog: a.dataset.cat }); });
 }
 
 /* =========================================================
@@ -902,6 +957,8 @@ document.addEventListener('DOMContentLoaded', () => {
   renderShelf(selectTab);
   renderGifts();
   initCalc();
+  initNewYear();
+  initCatalogs();
   initWorks();
   initB2B();
   initCart();
